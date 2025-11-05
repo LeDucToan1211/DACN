@@ -1,0 +1,141 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv
+
+# PyTorch Models & Checkpoints (rất lớn, không nên đẩy lên git)
+*.pth
+*.pt
+*.ckpt
+*.pkl
+*.h5
+*.hdf5
+
+# Experiments & Results (chứa models và checkpoints)
+experiments/
+results/
+checkpoints/
+logs/
+*.log
+
+# Dataset (rất lớn, người dùng sẽ tự download)
+data/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# Uploads (user uploads)
+uploads/
+temp/
+tmp/
+
+# Images (giữ lại một số cho documentation nếu cần)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+!README*.png
+!docs/**/*.png
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# Profiling data
+*.prof
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Compressed files (nếu có)
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Model outputs
+outputs/
+predictions/
+*.csv
+!requirements*.txt
+

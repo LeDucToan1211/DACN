@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả phân tích - Audio Deepfake Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Audio Deepfake Detection</h1>
+            </div>
+            <p class="subtitle">Kết quả phân tích âm thanh</p>
+        </header>
+
+        <main class="main-content">
+            <div class="result-section">
+                <div class="result-card">
+                    <div class="file-info">
+                        <h2><i class="fas fa-file-audio"></i> File đã phân tích</h2>
+                        <p class="filename">{{ filename }}</p>
+                    </div>
+
+                    <div class="prediction-result">
+                        {% if prediction == "Authentic (Thật)" %}
+                            <div class="result authentic">
+                                <div class="result-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="result-content">
+                                    <h3>Kết quả: {{ prediction }}</h3>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-label">Độ tin cậy:</div>
+                                        <div class="confidence-value">{{ "%.1f"|format(confidence) }}%</div>
+                                        <div class="confidence-progress">
+                                            <div class="confidence-fill authentic" style="width: {{ confidence }}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="result manipulated">
+                                <div class="result-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="result-content">
+                                    <h3>Kết quả: {{ prediction }}</h3>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-label">Độ tin cậy:</div>
+                                        <div class="confidence-value">{{ "%.1f"|format(confidence) }}%</div>
+                                        <div class="confidence-progress">
+                                            <div class="confidence-fill manipulated" style="width: {{ confidence }}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="detailed-results">
+                        <h3><i class="fas fa-chart-pie"></i> Chi tiết phân tích</h3>
+                        <div class="probability-chart">
+                            <div class="probability-item">
+                                <div class="probability-label">
+                                    <i class="fas fa-check-circle"></i>
+                                    Authentic (Thật)
+                                </div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill authentic" style="width: {{ probabilities.authentic }}%"></div>
+                                    <span class="probability-value">{{ "%.1f"|format(probabilities.authentic) }}%</span>
+                                </div>
+                            </div>
+                            <div class="probability-item">
+                                <div class="probability-label">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Manipulated (Giả)
+                                </div>
+                                <div class="probability-bar">
+                                    <div class="probability-fill manipulated" style="width: {{ probabilities.manipulated }}%"></div>
+                                    <span class="probability-value">{{ "%.1f"|format(probabilities.manipulated) }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Segment Analysis Section -->
+                    {% if segments %}
+                    <div class="segment-analysis">
+                        <h3><i class="fas fa-timeline"></i> Phân tích từng đoạn</h3>
+                        <div class="timeline-container">
+                            <div class="timeline-header">
+                                <span>Thời gian (giây)</span>
+                                <span>{{ "%.1f"|format(duration) }}s</span>
+                            </div>
+                            <div class="timeline">
+                                {% for segment in segments %}
+                                <div class="timeline-segment {{ 'manipulated' if segment.class_id == 0 else 'authentic' }}" 
+                                     style="left: {{ (segment.start_time / duration) * 100 }}%; 
+                                            width: {{ ((segment.end_time - segment.start_time) / duration) * 100 }}%;">
+                                    <div class="segment-tooltip">
+                                        <div class="segment-time">{{ "%.1f"|format(segment.start_time) }}s - {{ "%.1f"|format(segment.end_time) }}s</div>
+                                        <div class="segment-result">{{ segment.prediction }}</div>
+                                        <div class="segment-confidence">{{ "%.1f"|format(segment.confidence) }}%</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="timeline-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color authentic"></div>
+                                    <span>Authentic (Thật)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color manipulated"></div>
+                                    <span>Manipulated (Giả)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="segment-summary">
+                            <div class="summary-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Tổng thời gian: {{ "%.1f"|format(duration) }}s</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-list"></i>
+                                <span>Tổng số đoạn: {{ total_segments }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Đoạn thật: {{ timeline.authentic_segments }}</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Đoạn giả: {{ timeline.manipulated_segments }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Detailed Segment Table -->
+                        <div class="segment-details">
+                            <h4><i class="fas fa-table"></i> Chi tiết từng đoạn</h4>
+                            <div class="segment-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Đoạn</th>
+                                            <th>Thời gian</th>
+                                            <th>Kết quả</th>
+                                            <th>Độ tin cậy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for segment in segments %}
+                                        <tr class="{{ 'manipulated-row' if segment.class_id == 0 else 'authentic-row' }}">
+                                            <td>{{ loop.index }}</td>
+                                            <td>{{ "%.1f"|format(segment.start_time) }}s - {{ "%.1f"|format(segment.end_time) }}s</td>
+                                            <td>
+                                                <span class="result-badge {{ 'manipulated' if segment.class_id == 0 else 'authentic' }}">
+                                                    {{ 'Giả' if segment.class_id == 0 else 'Thật' }}
+                                                </span>
+                                            </td>
+                                            <td>{{ "%.1f"|format(segment.confidence) }}%</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="result-actions">
+                        <a href="/" class="btn btn-primary">
+                            <i class="fas fa-upload"></i>
+                            Phân tích file khác
+                        </a>
+                        <button class="btn btn-secondary" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            In kết quả
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-card">
+                    <h3><i class="fas fa-info-circle"></i> Giải thích kết quả</h3>
+                    {% if prediction == "Authentic (Thật)" %}
+                        <div class="explanation authentic">
+                            <p><strong>Âm thanh này có vẻ là thật.</strong></p>
+                            <p>Mô hình AI đã phân tích các đặc trưng âm thanh và kết luận rằng đây có thể là âm thanh gốc, không bị chỉnh sửa hoặc tạo ra bởi AI.</p>
+                        </div>
+                    {% else %}
+                        <div class="explanation manipulated">
+                            <p><strong>Âm thanh này có thể bị chỉnh sửa hoặc tạo ra bởi AI.</strong></p>
+                            <p>Mô hình AI đã phát hiện các dấu hiệu cho thấy âm thanh có thể đã bị thao tác, chỉnh sửa hoặc được tạo ra bằng công nghệ deepfake.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Lưu ý quan trọng</h3>
+                    <ul>
+                        <li>Kết quả chỉ mang tính tham khảo và không đảm bảo 100% chính xác</li>
+                        <li>Độ tin cậy cao không có nghĩa là kết quả hoàn toàn chính xác</li>
+                        <li>Chất lượng âm thanh đầu vào ảnh hưởng đến độ chính xác</li>
+                        <li>Không sử dụng kết quả này cho mục đích pháp lý</li>
+                        <li>Nên kết hợp với các phương pháp kiểm tra khác</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-cogs"></i> Thông tin kỹ thuật</h3>
+                    <ul>
+                        <li><strong>Mô hình:</strong> SimpleCNN</li>
+                        <li><strong>Đặc trưng:</strong> Mel Spectrogram</li>
+                        <li><strong>Độ dài phân tích:</strong> 10 giây đầu</li>
+                        <li><strong>Tần số lấy mẫu:</strong> 16kHz</li>
+                        <li><strong>Thời gian xử lý:</strong> < 5 giây</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 Audio Deepfake Detection - HAD Project</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+

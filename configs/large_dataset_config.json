@@ -1,0 +1,54 @@
+{
+  "model": {
+    "name": "high_accuracy_cnn",
+    "params": {
+      "input_channels": 1,
+      "num_classes": 2,
+      "dropout_rate": 0.3
+    }
+  },
+  "data": {
+    "data_path": "data/HAD_combined",
+    "label_file": "HAD_combined_label.txt",
+    "batch_size": 32,
+    "num_workers": 8,
+    "feature_type": "mel_spectrogram",
+    "max_length": 10.0,
+    "sample_rate": 16000,
+    "n_mels": 128,
+    "n_fft": 2048,
+    "hop_length": 512
+  },
+  "optimizer": {
+    "name": "adamw",
+    "params": {
+      "lr": 0.0001,
+      "weight_decay": 1e-4,
+      "betas": [0.9, 0.999]
+    }
+  },
+  "scheduler": {
+    "name": "cosine_annealing",
+    "params": {
+      "T_max": 200,
+      "eta_min": 1e-6
+    }
+  },
+  "training": {
+    "num_epochs": 5,
+    "early_stopping_patience": 15,
+    "save_interval": 5,
+    "log_interval": 10,
+    "grad_clip": 1.0,
+    "warmup_epochs": 5
+  },
+  "augmentation": {
+    "enabled": true,
+    "noise_factor": 0.01,
+    "time_shift": 0.1,
+    "pitch_shift": 2,
+    "time_stretch": 0.1
+  },
+  "device": "auto",
+  "output_dir": "experiments/large_dataset"
+}

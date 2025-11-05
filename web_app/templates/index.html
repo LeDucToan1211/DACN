@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Deepfake Detection - HAD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Audio Deepfake Detection</h1>
+            </div>
+            <p class="subtitle">Phát hiện âm thanh giả mạo sử dụng AI</p>
+        </header>
+
+        <main class="main-content">
+            <div class="upload-section">
+                <div class="upload-card">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    
+                    <h2>Upload Audio File</h2>
+                    <p class="upload-description">
+                        Tải lên file âm thanh để kiểm tra xem đó là âm thanh thật hay giả mạo
+                    </p>
+
+                    <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="fileInput" name="file" accept=".wav,.mp3,.flac,.m4a,.ogg" required>
+                            <label for="fileInput" class="file-input-label">
+                                <i class="fas fa-file-audio"></i>
+                                <span class="file-text">Chọn file âm thanh</span>
+                                <span class="file-hint">WAV, MP3, FLAC, M4A, OGG (tối đa 50MB)</span>
+                            </label>
+                        </div>
+
+                        <div class="file-preview" id="filePreview" style="display: none;">
+                            <div class="preview-content">
+                                <i class="fas fa-file-audio preview-icon"></i>
+                                <div class="preview-info">
+                                    <div class="file-name" id="fileName"></div>
+                                    <div class="file-size" id="fileSize"></div>
+                                </div>
+                                <button type="button" class="remove-file" id="removeFile">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                            <i class="fas fa-search"></i>
+                            <span>Phân tích âm thanh</span>
+                        </button>
+                    </form>
+
+                    <div class="loading" id="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Đang phân tích âm thanh...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-card">
+                    <h3><i class="fas fa-info-circle"></i> Thông tin</h3>
+                    <ul>
+                        <li><strong>Định dạng hỗ trợ:</strong> WAV, MP3, FLAC, M4A, OGG</li>
+                        <li><strong>Kích thước tối đa:</strong> 50MB</li>
+                        <li><strong>Độ dài khuyến nghị:</strong> 3-30 giây</li>
+                        <li><strong>Chất lượng âm thanh:</strong> 16kHz, mono</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-cogs"></i> Cách hoạt động</h3>
+                    <ol>
+                        <li>Tải lên file âm thanh</li>
+                        <li>AI phân tích đặc trưng âm thanh</li>
+                        <li>So sánh với mô hình đã huấn luyện</li>
+                        <li>Đưa ra kết quả và độ tin cậy</li>
+                    </ol>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Lưu ý</h3>
+                    <ul>
+                        <li>Kết quả chỉ mang tính tham khảo</li>
+                        <li>Độ chính xác phụ thuộc vào chất lượng âm thanh</li>
+                        <li>Không sử dụng cho mục đích pháp lý</li>
+                        <li>Dữ liệu không được lưu trữ</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 Audio Deepfake Detection - HAD Project</p>
+        </footer>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <div class="flash-message error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
+
